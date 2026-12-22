@@ -1,0 +1,161 @@
+solutions:
+  - id: eta-prediction
+    title: Прогнозирование ETA и задержек
+    summary: Модель прогнозирует фактическое прибытие транспорта и вероятность отклонения от расписания.
+    technologies: [ML]
+    status: pilot
+    processIds: [arrival-forecasting, vessel-rail-arrival]
+    kpiIds: [berth-waiting, schedule-adherence, vessel-turnaround]
+    effect: Более раннее перераспределение ресурсов сокращает ожидание и число поздних перепланирований.
+    requiredData: [Исторические ETA и фактические прибытия, AIS и расписания, Погода и ограничения подходов]
+    parameters: { "Горизонт прогноза, ч": 72, "Интервал обновления, мин": 15 }
+  - id: berth-optimizer
+    title: Оптимизация причалов и крановых заданий
+    summary: ML-прогноз загрузки сочетается с оптимизацией распределения причалов, кранов и смен.
+    technologies: [ML, Optimization]
+    status: planned
+    processIds: [berth-resource-planning]
+    kpiIds: [planning-cycle, berth-waiting, schedule-adherence]
+    effect: Согласованный план ресурсов уменьшает конфликты заданий и ускоряет подготовку операционного плана.
+    requiredData: [Ограничения причалов и кранов, Прогноз операций, Доступность персонала и оборудования]
+    parameters: { "Горизонт плана, сут.": 7, "Максимальное время решения, с": 120 }
+  - id: flow-forecast
+    title: Прогноз грузопотока и спроса на окна
+    summary: Прогнозирование заявок и интенсивности прибытия поддерживает распределение окон обработки.
+    technologies: [ML]
+    status: planned
+    processIds: [arrival-forecasting, appointment-planning, truck-gate]
+    kpiIds: [truck-turnaround, gate-processing]
+    effect: Выравнивание нагрузки по времени уменьшает очереди и простой отдельных операционных зон.
+    requiredData: [История визитов и заявок, Сезонность и расписания, Доступность операционных зон]
+    parameters: { "Шаг прогноза, мин": 30, "Горизонт прогноза, сут.": 14 }
+  - id: document-ai
+    title: Интеллектуальная проверка документов
+    summary: OCR и языковая модель извлекают реквизиты, проверяют полноту и находят расхождения.
+    technologies: [NLP/LLM, CV]
+    status: pilot
+    processIds: [smart-clearance, additional-tasks, road-dispatch]
+    kpiIds: [document-error-rate, manual-control-share, rework-rate]
+    effect: Автоматическая сверка сокращает ручной ввод и выявляет ошибки до выпуска операционных заданий.
+    requiredData: [Отсканированные документы, Справочники реквизитов, Данные TOS ERP и Этран]
+    parameters: { "Порог уверенности": 0.92, "Обязательная проверка специалистом": true }
+  - id: gate-recognition
+    title: Распознавание контейнеров и транспорта
+    summary: Компьютерное зрение распознаёт номера контейнеров, автомобилей, вагонов и пломб.
+    technologies: [CV]
+    status: implemented
+    processIds: [truck-gate]
+    kpiIds: [recognition-rate, gate-processing]
+    effect: Автоматическая идентификация уменьшает время оформления и число ошибок ручного ввода.
+    requiredData: [Видео с камер КПП, Эталонные номера в заявке, Результаты ручного подтверждения]
+    parameters: { "Порог уверенности": 0.96, "Контроль пломбы": true }
+  - id: queue-optimizer
+    title: Динамическое управление очередями и окнами
+    summary: Прогноз очереди и оптимизация назначений распределяют визиты и доступные полосы КПП.
+    technologies: [ML, Optimization]
+    status: concept
+    processIds: [appointment-planning, truck-gate, road-dispatch]
+    kpiIds: [gate-processing, truck-turnaround, road-on-time]
+    effect: Перераспределение спроса и мощности снижает пиковое ожидание и повышает своевременность выдачи.
+    requiredData: [Текущая очередь и скорость обработки, Бронирования, Приоритеты и ограничения выдачи]
+    parameters: { "Интервал пересчёта, мин": 5, "Резерв пропускной способности, %": 10 }
+  - id: job-dispatch
+    title: Динамическая диспетчеризация техники
+    summary: Модель оценивает длительность циклов, а оптимизатор назначает задания кранам и транспорту.
+    technologies: [ML, Optimization]
+    status: pilot
+    processIds: [vessel-handling, rail-handling, horizontal-handling]
+    kpiIds: [crane-rate, rail-handling-time, equipment-idle, cost-per-move]
+    effect: Согласованные задания уменьшают ожидание между звеньями операции и повышают производительность.
+    requiredData: [Операционные задания TOS, Местоположение и состояние техники, Маршруты и приоритеты]
+    parameters: { "Горизонт назначений, мин": 45, "Частота пересчёта, с": 30 }
+  - id: condition-cv
+    title: Контроль состояния контейнеров и операций
+    summary: Видеоаналитика выявляет внешние повреждения и отклонения в выполнении грузовых операций.
+    technologies: [CV]
+    status: planned
+    processIds: [vessel-handling, rail-handling, inspection-weighing]
+    kpiIds: [damage-rate, rework-rate, inspection-time]
+    effect: Ранняя фиксация повреждений сокращает спорные и повторные операции и ускоряет осмотр.
+    requiredData: [Изображения контейнеров, Время и идентификатор операции, Подтверждённые акты повреждений]
+    parameters: { "Минимальный размер дефекта, мм": 20, "Автоматическое формирование акта": false }
+  - id: risk-control
+    title: Риск-ориентированный контроль
+    summary: Модель ранжирует грузы по риску и предлагает приоритет проверки ответственному специалисту.
+    technologies: [ML]
+    status: concept
+    processIds: [radiation-control, inspection-weighing]
+    kpiIds: [inspection-time, manual-control-share]
+    effect: Приоритизация проверок сокращает обработку низкорисковых грузов при сохранении решения за специалистом.
+    requiredData: [История проверок и нарушений, Сведения о грузе и маршруте, Показания контрольных систем]
+    parameters: { "Порог высокого риска": 0.8, "Решение только специалистом": true }
+  - id: yard-optimizer
+    title: Оптимизация размещения и перештабелевок
+    summary: Прогноз времени убытия и оптимизация слотов сокращают лишние перемещения и заторы на складе.
+    technologies: [ML, Optimization]
+    status: pilot
+    processIds: [yard-allocation, rehandles, road-dispatch, rail-dispatch, sea-dispatch]
+    kpiIds: [container-dwell, yard-occupancy, rehandles, cost-per-move]
+    effect: Размещение по прогнозной очерёдности выдачи уменьшает перештабелевки и ускоряет убытие.
+    requiredData: [Карта слотов и ограничения хранения, Прогноз убытия, Задания на выдачу и телеметрия техники]
+    parameters: { "Горизонт оптимизации, сут.": 5, "Максимум дополнительных перемещений": 2 }
+  - id: reefer-anomaly
+    title: Обнаружение аномалий рефрижераторов
+    summary: Модель различает нормальные колебания и развивающиеся отклонения температурного режима.
+    technologies: [ML, IoT]
+    status: planned
+    processIds: [reefer-monitoring]
+    kpiIds: [reefer-excursions]
+    effect: Раннее предупреждение позволяет устранить проблему до нарушения условий хранения.
+    requiredData: [Температура и тревоги контроллера, Наружная температура, История обслуживания]
+    parameters: { "Горизонт раннего предупреждения, мин": 45, "Критичное отклонение, °C": 2 }
+  - id: predictive-maintenance
+    title: Предиктивное техническое обслуживание
+    summary: Модель оценивает вероятность отказа кранов и транспорта и рекомендует окно обслуживания.
+    technologies: [ML, IoT]
+    status: pilot
+    processIds: [maintenance, vessel-handling, rail-handling, horizontal-handling]
+    kpiIds: [equipment-availability, mttr, equipment-idle]
+    effect: Плановое вмешательство до отказа сокращает внеплановые простои и время восстановления.
+    requiredData: [Телеметрия и коды ошибок, История отказов и ремонтов, Регламенты и доступность запчастей]
+    parameters: { "Горизонт прогноза отказа, сут.": 14, "Минимальная вероятность риска": 0.75 }
+  - id: safety-cv-solution
+    title: Видеоаналитика промышленной безопасности
+    summary: Компьютерное зрение контролирует опасные зоны, средства защиты и сближение людей с техникой.
+    technologies: [CV]
+    status: planned
+    processIds: [safety, vessel-handling, rail-handling, horizontal-handling]
+    kpiIds: [safety-incidents, damage-rate]
+    effect: Немедленное предупреждение о рискованных ситуациях снижает вероятность травм и повреждений.
+    requiredData: [Видеопотоки и карта опасных зон, Маршруты техники, Подтверждённые события безопасности]
+    parameters: { "Минимальная длительность события, с": 2, "Оповещение диспетчера": true }
+  - id: energy-optimizer
+    title: Оптимизация энергопотребления операций
+    summary: Прогноз нагрузки и оптимизация последовательности заданий уменьшают пиковое и холостое потребление.
+    technologies: [ML, Optimization, IoT]
+    status: concept
+    processIds: [energy-control, horizontal-handling]
+    kpiIds: [energy-per-move, cost-per-move]
+    effect: Сокращение холостых циклов и пиков нагрузки снижает энергозатраты на контейнерную операцию.
+    requiredData: [Поминутное энергопотребление, План заданий, Телеметрия оборудования и тарифы]
+    parameters: { "Целевое снижение пика, %": 12, "Интервал оптимизации, мин": 15 }
+  - id: dispatcher-copilot
+    title: Copilot операционного диспетчера
+    summary: Языковой помощник собирает сводки, объясняет отклонения и находит связанные операционные события.
+    technologies: [NLP/LLM, ML]
+    status: concept
+    processIds: [berth-resource-planning, energy-control]
+    kpiIds: [planning-cycle, schedule-adherence, terminal-throughput]
+    effect: Быстрый доступ к причинам отклонений сокращает время анализа и подготовки управленческих решений.
+    requiredData: [Операционный журнал и план, KPI и события систем, Регламенты и инструкции]
+    parameters: { "Глубина поиска событий, ч": 24, "Требовать ссылки на источники": true }
+  - id: terminal-digital-twin
+    title: Цифровой двойник операционного плана
+    summary: Имитационная модель и ML-прогнозы оценивают последствия плана до выпуска заданий в TOS.
+    technologies: [ML, Optimization]
+    status: concept
+    processIds: [berth-resource-planning, appointment-planning, energy-control]
+    kpiIds: [planning-cycle, schedule-adherence, terminal-throughput, energy-per-move]
+    effect: Предварительное сравнение вариантов плана снижает риск узких мест и повышает устойчивость пропускной способности.
+    requiredData: [Топология и ограничения терминала, Прогнозы прибытия и операций, Производительность ресурсов]
+    parameters: { "Число имитаций на вариант": 200, "Горизонт моделирования, ч": 48 }

@@ -1,0 +1,303 @@
+schemaVersion: 1
+id: port-demo-v1
+title: Базовая модель терминала
+description: Сквозная модель контейнерного терминала с демонстрационным набором KPI и ИИ-инициатив.
+isDefault: true
+demo: true
+layout:
+  width: 1840
+  height: 1940
+summaryKpiIds:
+  - vessel-turnaround
+  - truck-turnaround
+  - container-dwell
+  - terminal-throughput
+  - equipment-availability
+  - cost-per-move
+stages:
+  - id: planning
+    title: 01 · Прогнозирование и планирование
+    description: Грузопоток, причалы, ресурсы и окна обработки
+    accent: "#2563eb"
+    layout: { x: 30, y: 30, width: 1780, height: 250 }
+  - id: arrival
+    title: 02 · Прибытие и оформление
+    description: Приём транспорта, документы и идентификация
+    accent: "#0284c7"
+    layout: { x: 30, y: 320, width: 860, height: 500 }
+  - id: handling
+    title: 03 · Грузовые операции
+    description: Судовые, железнодорожные и внутритерминальные операции
+    accent: "#7c3aed"
+    layout: { x: 950, y: 320, width: 860, height: 500 }
+  - id: control
+    title: 04 · Контроль и специальная обработка
+    description: Досмотр, взвешивание и дополнительные задания
+    accent: "#c2410c"
+    layout: { x: 30, y: 870, width: 860, height: 500 }
+  - id: yard
+    title: 05 · Хранение и контейнерный склад
+    description: Размещение, перемещения и особые условия хранения
+    accent: "#047857"
+    layout: { x: 950, y: 870, width: 860, height: 500 }
+  - id: departure
+    title: 06 · Убытие и передача далее
+    description: Выдача и отправка на три транспортных фронта
+    accent: "#be185d"
+    layout: { x: 30, y: 1410, width: 1780, height: 230 }
+  - id: support
+    title: 07 · Сквозное операционное обеспечение
+    description: Оборудование, безопасность, энергия и мониторинг
+    accent: "#475569"
+    layout: { x: 30, y: 1680, width: 1780, height: 230 }
+processes:
+  - id: arrival-forecasting
+    stageId: planning
+    name: Прогнозирование прибытия и грузопотока
+    description: Формирование прогноза времени прибытия судов, поездов и автотранспорта и оценки объёма обработки.
+    transportModes: [sea, road, rail]
+    systemIds: [port-system, ais, etran]
+    dataAttributes: [Плановые и фактические ETA, Расписания, Погодные условия, Номенклатура и объём груза]
+    kpiIds: [berth-waiting, schedule-adherence]
+    layout: { x: 70, y: 120, width: 520, height: 140 }
+  - id: berth-resource-planning
+    stageId: planning
+    name: Планирование причалов, кранов и смен
+    description: Распределение причалов, кранов, складских мощностей и персонала по прогнозной нагрузке.
+    transportModes: [sea, rail]
+    systemIds: [port-system, tos, erp]
+    dataAttributes: [Окна судозаходов, Доступность причалов, Производительность кранов, Сменные ресурсы]
+    kpiIds: [planning-cycle, berth-waiting, schedule-adherence]
+    layout: { x: 650, y: 120, width: 520, height: 140 }
+  - id: appointment-planning
+    stageId: planning
+    name: Планирование окон приёма и выдачи
+    description: Согласование пропускной способности КПП и операционных зон с заявками перевозчиков.
+    transportModes: [road, rail]
+    systemIds: [tos, erp, etran]
+    dataAttributes: [Заявки перевозчиков, Доступные окна, Пропускная способность зон, Приоритеты грузов]
+    kpiIds: [truck-turnaround, gate-processing]
+    layout: { x: 1230, y: 120, width: 520, height: 140 }
+  - id: vessel-rail-arrival
+    stageId: arrival
+    name: Приём судна или железнодорожного состава
+    description: Подтверждение прибытия, сверка судозахода или подачи вагонов и регистрация начала обработки.
+    transportModes: [sea, rail]
+    systemIds: [port-system, tos, etran]
+    dataAttributes: [Номер судозахода, Причал, Подача вагонов, Фактическое время прибытия]
+    kpiIds: [vessel-turnaround, berth-waiting]
+    layout: { x: 70, y: 410, width: 370, height: 150 }
+  - id: document-registration
+    stageId: arrival
+    name: Регистрация и проверка документов
+    description: Регистрация груза, проверка комплектности документов и согласованности сведений между системами.
+    transportModes: [sea, road, rail]
+    systemIds: [port-system, tos, erp, etran]
+    dataAttributes: [Коносаменты и накладные, Декларации, Данные груза, Статусы разрешений]
+    kpiIds: [document-error-rate, manual-control-share]
+    layout: { x: 480, y: 410, width: 370, height: 150 }
+  - id: truck-gate
+    stageId: arrival
+    name: Идентификация и проход автотранспорта
+    description: Идентификация водителя, автомобиля и контейнера, проверка назначения визита и оформление въезда.
+    transportModes: [road]
+    systemIds: [tos, gate-cv, erp]
+    dataAttributes: [Номер автомобиля, Номер контейнера, Номер пломбы, Бронирование визита]
+    kpiIds: [gate-processing, truck-turnaround, recognition-rate]
+    layout: { x: 275, y: 610, width: 370, height: 150 }
+  - id: vessel-handling
+    stageId: handling
+    name: Судовые погрузо-разгрузочные операции
+    description: Выполнение крановых операций на причале и координация последовательности обработки трюмов.
+    transportModes: [sea]
+    systemIds: [tos, port-system, iot]
+    dataAttributes: [План судовых операций, Крановые задания, Телеметрия кранов, Состояние контейнера]
+    kpiIds: [vessel-turnaround, crane-rate, equipment-idle, damage-rate]
+    layout: { x: 990, y: 410, width: 370, height: 150 }
+  - id: rail-handling
+    stageId: handling
+    name: Железнодорожные погрузо-разгрузочные операции
+    description: Обработка подачи вагонов, выпуск заданий кранам и подтверждение загрузки или выгрузки.
+    transportModes: [rail]
+    systemIds: [tos, etran, iot]
+    dataAttributes: [Состав поезда, Номера вагонов, Очерёдность операций, Телеметрия кранов]
+    kpiIds: [rail-handling-time, equipment-idle, damage-rate]
+    layout: { x: 1400, y: 410, width: 370, height: 150 }
+  - id: horizontal-handling
+    stageId: handling
+    name: Внутритерминальная перевозка и перегрузка
+    description: Транспортировка контейнеров между фронтами и складом и выполнение заданий складской техники.
+    transportModes: [sea, road, rail]
+    systemIds: [tos, iot]
+    dataAttributes: [Транспортные задания, Местоположение техники, Маршруты, Длительность циклов]
+    kpiIds: [crane-rate, equipment-idle, cost-per-move]
+    layout: { x: 1195, y: 610, width: 370, height: 150 }
+  - id: radiation-control
+    stageId: control
+    name: Радиационный контроль
+    description: Прохождение контроля, анализ показаний и маршрутизация груза при превышении порогов.
+    transportModes: [sea, road, rail]
+    systemIds: [port-system, tos, iot]
+    dataAttributes: [Показания системы Янтарь, Уровень опасности, Время контроля, Результат проверки]
+    kpiIds: [inspection-time, manual-control-share]
+    layout: { x: 70, y: 960, width: 370, height: 150 }
+  - id: inspection-weighing
+    stageId: control
+    name: Досмотр, осмотр и взвешивание
+    description: Физический осмотр, фиксация замечаний, взвешивание и выбор дальнейшего маршрута обработки.
+    transportModes: [sea, road, rail]
+    systemIds: [tos, gate-cv]
+    dataAttributes: [Результаты осмотра, Фотографии, Вес, Замечания и повреждения]
+    kpiIds: [inspection-time, rework-rate, manual-control-share]
+    layout: { x: 480, y: 960, width: 370, height: 150 }
+  - id: additional-tasks
+    stageId: control
+    name: Дополнительные задания и CFS-операции
+    description: Выполнение дополнительных заданий, МИДК, CFS, помывки и оформление результатов работ.
+    transportModes: [sea, road, rail]
+    systemIds: [tos, erp]
+    dataAttributes: [Тип дополнительного задания, Нормативная длительность, Исполнители, Результаты работ]
+    kpiIds: [rework-rate, manual-control-share]
+    layout: { x: 275, y: 1160, width: 370, height: 150 }
+  - id: yard-allocation
+    stageId: yard
+    name: Выбор места и размещение контейнера
+    description: Назначение складского слота с учётом типа груза, фронта убытия, срока хранения и доступности техники.
+    transportModes: [sea, road, rail]
+    systemIds: [tos, iot]
+    dataAttributes: [Тип и размер контейнера, Категория опасности, Фронт и дата убытия, Занятость слотов]
+    kpiIds: [container-dwell, yard-occupancy, rehandles]
+    layout: { x: 990, y: 960, width: 370, height: 150 }
+  - id: rehandles
+    stageId: yard
+    name: Перемещения и перештабелевка
+    description: Выполнение внутрискладских перемещений, поддержание доступности контейнеров и точности учёта.
+    transportModes: [sea, road, rail]
+    systemIds: [tos, iot]
+    dataAttributes: [Старое и новое место хранения, Причина перемещения, Последовательность выдачи]
+    kpiIds: [rehandles, location-accuracy, cost-per-move]
+    layout: { x: 1400, y: 960, width: 370, height: 150 }
+  - id: reefer-monitoring
+    stageId: yard
+    name: Контроль рефрижераторов и опасных грузов
+    description: Мониторинг температуры, соблюдение условий совместного хранения и реагирование на отклонения.
+    transportModes: [sea, road, rail]
+    systemIds: [tos, iot]
+    dataAttributes: [Температура и тревоги, Класс опасности, Локация, Срок хранения]
+    kpiIds: [reefer-excursions, container-dwell]
+    layout: { x: 1195, y: 1160, width: 370, height: 150 }
+  - id: road-dispatch
+    stageId: departure
+    name: Выдача на автомобильный транспорт
+    description: Подготовка контейнера к выдаче, назначение окна, оформление документов и подтверждение выезда.
+    transportModes: [road]
+    systemIds: [tos, erp, gate-cv]
+    dataAttributes: [Заявка на вывоз, Готовность контейнера, Окно выдачи, Дата отгрузки]
+    kpiIds: [truck-turnaround, road-on-time, document-error-rate]
+    layout: { x: 70, y: 1490, width: 520, height: 120 }
+  - id: rail-dispatch
+    stageId: departure
+    name: Отправка железнодорожным транспортом
+    description: Формирование подачи, назначение очерёдности погрузки и передача сведений в АС Этран.
+    transportModes: [rail]
+    systemIds: [tos, etran, port-system]
+    dataAttributes: [План отправки, Состав и вагоны, Очерёдность погрузки, Дата отгрузки]
+    kpiIds: [rail-dwell, rail-handling-time, schedule-adherence]
+    layout: { x: 650, y: 1490, width: 520, height: 120 }
+  - id: sea-dispatch
+    stageId: departure
+    name: Отправка морским транспортом
+    description: Формирование экспортной или каботажной партии, погрузка по плану и завершение судовой обработки.
+    transportModes: [sea]
+    systemIds: [tos, port-system, erp]
+    dataAttributes: [Направление отправки, Судовой план, Готовность партии, Дата отгрузки]
+    kpiIds: [vessel-turnaround, sea-on-time]
+    layout: { x: 1230, y: 1490, width: 520, height: 120 }
+  - id: maintenance
+    stageId: support
+    name: Техническое обслуживание оборудования
+    description: Планирование и проведение обслуживания кранов, транспорта и вспомогательных систем.
+    transportModes: [sea, road, rail]
+    systemIds: [erp, iot]
+    dataAttributes: [Телеметрия и ошибки, История отказов, Регламенты, Запасные части]
+    kpiIds: [equipment-availability, mttr, equipment-idle]
+    layout: { x: 70, y: 1760, width: 520, height: 120 }
+  - id: safety
+    stageId: support
+    name: Контроль промышленной безопасности
+    description: Мониторинг опасных зон, нарушений и событий с участием техники и персонала.
+    transportModes: [sea, road, rail]
+    systemIds: [safety-cv, tos]
+    dataAttributes: [Видеопотоки, Опасные зоны, События безопасности, Маршруты техники]
+    kpiIds: [safety-incidents, damage-rate]
+    layout: { x: 650, y: 1760, width: 520, height: 120 }
+  - id: energy-control
+    stageId: support
+    name: Энергия и сквозной операционный контроль
+    description: Контроль энергопотребления, пропускной способности и сквозных отклонений процессов.
+    transportModes: [sea, road, rail]
+    systemIds: [tos, erp, iot]
+    dataAttributes: [Энергопотребление, Операционные события, Объёмы TEU, Причины отклонений]
+    kpiIds: [energy-per-move, cost-per-move, terminal-throughput]
+    layout: { x: 1230, y: 1760, width: 520, height: 120 }
+edges:
+  - { id: e01, source: arrival-forecasting, target: berth-resource-planning }
+  - { id: e02, source: arrival-forecasting, target: appointment-planning }
+  - { id: e03, source: berth-resource-planning, target: vessel-rail-arrival, transportModes: [sea, rail] }
+  - { id: e04, source: appointment-planning, target: truck-gate, transportModes: [road] }
+  - { id: e05, source: vessel-rail-arrival, target: document-registration }
+  - { id: e06, source: vessel-rail-arrival, target: vessel-handling, transportModes: [sea] }
+  - { id: e07, source: vessel-rail-arrival, target: rail-handling, transportModes: [rail] }
+  - { id: e08, source: truck-gate, target: horizontal-handling, transportModes: [road] }
+  - { id: e09, source: document-registration, target: radiation-control }
+  - { id: e10, source: document-registration, target: inspection-weighing }
+  - { id: e11, source: vessel-handling, target: yard-allocation, transportModes: [sea] }
+  - { id: e12, source: rail-handling, target: yard-allocation, transportModes: [rail] }
+  - { id: e13, source: horizontal-handling, target: yard-allocation }
+  - { id: e14, source: radiation-control, target: inspection-weighing }
+  - { id: e15, source: inspection-weighing, target: additional-tasks, label: При замечаниях }
+  - { id: e16, source: additional-tasks, target: yard-allocation }
+  - { id: e17, source: yard-allocation, target: rehandles }
+  - { id: e18, source: rehandles, target: reefer-monitoring }
+  - { id: e19, source: yard-allocation, target: road-dispatch, transportModes: [road] }
+  - { id: e20, source: yard-allocation, target: rail-dispatch, transportModes: [rail] }
+  - { id: e21, source: yard-allocation, target: sea-dispatch, transportModes: [sea] }
+systems:
+  - { id: tos, name: ИС КТ / TOS, kind: core, description: Управление контейнерами, складом, техникой и операционными заданиями. }
+  - { id: port-system, name: ИС Порта, kind: core, description: Судозаходы, причалы, статусы грузов и портовые операции. }
+  - { id: erp, name: 1С ERP, kind: core, description: Договоры, ресурсы, финансовые и складские данные предприятия. }
+  - { id: etran, name: АС Этран, kind: external, description: Железнодорожные перевозки, вагоны и отгрузочные сведения. }
+  - { id: ais, name: AIS и внешние прогнозы, kind: external, description: Местоположение судов, погода и внешние расписания. }
+  - { id: gate-cv, name: Контрольно-пропускной комплекс, kind: sensor, description: Видеокамеры, распознавание номеров, весы и оборудование КПП. }
+  - { id: iot, name: IoT и телеметрия, kind: sensor, description: Состояние кранов, транспорта, рефрижераторов и датчиков контроля. }
+  - { id: safety-cv, name: Видеоаналитика безопасности, kind: sensor, description: Видеопотоки производственных зон и события нарушений. }
+kpis:
+  - { id: vessel-turnaround, name: Время оборота судна, description: Время от прибытия судна до завершения обработки и отхода., unit: ч, current: 48, target: 36, direction: lower_is_better }
+  - { id: truck-turnaround, name: Время автотранспорта в терминале, description: Полное время от въезда до выезда автотранспорта., unit: мин, current: 75, target: 45, direction: lower_is_better }
+  - { id: container-dwell, name: Время хранения контейнера, description: Среднее время нахождения контейнера на контейнерном складе., unit: сут., current: 5.8, target: 4.2, direction: lower_is_better }
+  - { id: terminal-throughput, name: Пропускная способность терминала, description: Годовой объём контейнерной обработки терминала., unit: тыс. TEU/год, current: 420, target: 480, direction: higher_is_better }
+  - { id: equipment-availability, name: Доступность оборудования, description: Доля времени готовности ключевого оборудования к работе., unit: "%", current: 91, target: 96, direction: higher_is_better }
+  - { id: cost-per-move, name: Стоимость контейнерной операции, description: Средние операционные затраты на одно контейнерное перемещение., unit: ₽/опер., current: 1850, target: 1650, direction: lower_is_better }
+  - { id: planning-cycle, name: Длительность операционного планирования, description: Время формирования и согласования суточного операционного плана., unit: ч, current: 12, target: 4, direction: lower_is_better }
+  - { id: berth-waiting, name: Ожидание причала, description: Среднее время ожидания судна до начала швартовки., unit: ч, current: 10, target: 6, direction: lower_is_better }
+  - { id: schedule-adherence, name: Соблюдение операционного плана, description: Доля операций, завершённых в запланированное окно., unit: "%", current: 78, target: 90, direction: higher_is_better }
+  - { id: gate-processing, name: Время обработки на КПП, description: Среднее время оформления и идентификации на одном въезде или выезде., unit: мин, current: 8, target: 3, direction: lower_is_better }
+  - { id: recognition-rate, name: Автоматическое распознавание, description: Доля транспортных единиц, идентифицированных без ручного ввода., unit: "%", current: 62, target: 97, direction: higher_is_better }
+  - { id: document-error-rate, name: Ошибки в документах, description: Доля комплектов документов с расхождениями или неполными данными., unit: "%", current: 6, target: 2, direction: lower_is_better }
+  - { id: crane-rate, name: Производительность крановых операций, description: Среднее число контейнерных операций на один кран в час., unit: опер./кран·ч, current: 24, target: 30, direction: higher_is_better }
+  - { id: rail-handling-time, name: Время обработки подачи вагонов, description: Средняя длительность грузовых операций с одной железнодорожной подачей., unit: мин, current: 180, target: 120, direction: lower_is_better }
+  - { id: equipment-idle, name: Простой операционной техники, description: Доля рабочего времени простоя техники из-за отсутствия или ожидания заданий., unit: "%", current: 18, target: 10, direction: lower_is_better }
+  - { id: damage-rate, name: Повреждения при обработке, description: Число зарегистрированных повреждений груза и оборудования., unit: случ./10 тыс. опер., current: 4.5, target: 2.5, direction: lower_is_better }
+  - { id: inspection-time, name: Время контроля и досмотра, description: Среднее полное время прохождения контрольных процедур., unit: мин, current: 95, target: 55, direction: lower_is_better }
+  - { id: manual-control-share, name: Ручная обработка контрольных данных, description: Доля контрольных событий, требующих полного ручного ввода и сверки., unit: "%", current: 85, target: 45, direction: lower_is_better }
+  - { id: rework-rate, name: Повторные операции, description: Доля операций, которые пришлось повторить или оформить заново., unit: "%", current: 7, target: 3, direction: lower_is_better }
+  - { id: yard-occupancy, name: Заполнение контейнерного склада, description: Средняя доля занятых складских слотов в пиковые периоды., unit: "%", current: 82, target: 75, direction: lower_is_better }
+  - { id: rehandles, name: Перештабелевки на контейнер, description: Среднее число дополнительных перемещений до выдачи контейнера., unit: перем./конт., current: 2.8, target: 1.8, direction: lower_is_better }
+  - { id: location-accuracy, name: Точность учёта местоположения, description: Доля контейнеров, фактическое местоположение которых совпадает с TOS., unit: "%", current: 97.5, target: 99.8, direction: higher_is_better }
+  - { id: reefer-excursions, name: Отклонения температурного режима, description: Число подтверждённых отклонений температуры рефрижераторных контейнеров., unit: случ./1000 конт., current: 14, target: 5, direction: lower_is_better }
+  - { id: road-on-time, name: Своевременность автомобильной выдачи, description: Доля выдач, выполненных в согласованное окно., unit: "%", current: 82, target: 94, direction: higher_is_better }
+  - { id: rail-dwell, name: Время вагонов в терминале, description: Среднее время от прибытия до отправки вагонов., unit: ч, current: 14, target: 9, direction: lower_is_better }
+  - { id: sea-on-time, name: Своевременность морской отправки, description: Доля судовых отправок, завершённых по операционному плану., unit: "%", current: 80, target: 93, direction: higher_is_better }
+  - { id: mttr, name: Среднее время восстановления, description: Среднее время устранения отказа ключевого оборудования., unit: ч, current: 7, target: 4, direction: lower_is_better }
+  - { id: safety-incidents, name: Опасные события, description: Число зарегистрированных опасных событий с техникой и персоналом., unit: случ./млн опер., current: 18, target: 10, direction: lower_is_better }
+  - { id: energy-per-move, name: Энергозатраты на операцию, description: Среднее потребление энергии на одно контейнерное перемещение., unit: кВт·ч/опер., current: 5.8, target: 4.9, direction: lower_is_better }
