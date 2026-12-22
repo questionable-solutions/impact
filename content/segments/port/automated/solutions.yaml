@@ -37,7 +37,7 @@ solutions:
     processIds: [smart-clearance, additional-tasks, road-dispatch]
     kpiIds: [document-error-rate, manual-control-share, rework-rate]
     effect: Автоматическая сверка сокращает ручной ввод и выявляет ошибки до выпуска операционных заданий.
-    requiredData: [Отсканированные документы, Справочники реквизитов, Данные TOS ERP и Этран]
+    requiredData: [Отсканированные документы, Справочники реквизитов, Данные TOS, ERP и системы железнодорожных перевозок]
     parameters: { "Порог уверенности": 0.92, "Обязательная проверка специалистом": true }
   - id: gate-recognition
     title: Распознавание контейнеров и транспорта

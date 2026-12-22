@@ -56,7 +56,7 @@ processes:
     name: Прогнозирование прибытия и грузопотока
     description: Формирование прогноза времени прибытия судов, поездов и автотранспорта и оценки объёма обработки.
     transportModes: [sea, road, rail]
-    systemIds: [port-system, ais, etran]
+    systemIds: [port-system, ais, rail-system]
     dataAttributes: [Плановые и фактические ETA, Расписания, Погодные условия, Номенклатура и объём груза]
     kpiIds: [berth-waiting, schedule-adherence]
     layout: { x: 70, y: 120, width: 520, height: 140 }
@@ -74,7 +74,7 @@ processes:
     name: Планирование окон приёма и выдачи
     description: Согласование пропускной способности КПП и операционных зон с заявками перевозчиков.
     transportModes: [road, rail]
-    systemIds: [tos, erp, etran]
+    systemIds: [tos, erp, rail-system]
     dataAttributes: [Заявки перевозчиков, Доступные окна, Пропускная способность зон, Приоритеты грузов]
     kpiIds: [truck-turnaround, gate-processing]
     layout: { x: 1230, y: 120, width: 520, height: 140 }
@@ -83,7 +83,7 @@ processes:
     name: Приём судна или железнодорожного состава
     description: Подтверждение прибытия, сверка судозахода или подачи вагонов и регистрация начала обработки.
     transportModes: [sea, rail]
-    systemIds: [port-system, tos, etran]
+    systemIds: [port-system, tos, rail-system]
     dataAttributes: [Номер судозахода, Причал, Подача вагонов, Фактическое время прибытия]
     kpiIds: [vessel-turnaround, berth-waiting]
     layout: { x: 70, y: 410, width: 370, height: 150 }
@@ -92,7 +92,7 @@ processes:
     name: Регистрация и проверка документов
     description: Регистрация груза, проверка комплектности документов и согласованности сведений между системами.
     transportModes: [sea, road, rail]
-    systemIds: [port-system, tos, erp, etran]
+    systemIds: [port-system, tos, erp, rail-system]
     dataAttributes: [Коносаменты и накладные, Декларации, Данные груза, Статусы разрешений]
     kpiIds: [document-error-rate, manual-control-share]
     layout: { x: 480, y: 410, width: 370, height: 150 }
@@ -119,7 +119,7 @@ processes:
     name: Железнодорожные погрузо-разгрузочные операции
     description: Обработка подачи вагонов, выпуск заданий кранам и подтверждение загрузки или выгрузки.
     transportModes: [rail]
-    systemIds: [tos, etran, iot]
+    systemIds: [tos, rail-system, iot]
     dataAttributes: [Состав поезда, Номера вагонов, Очерёдность операций, Телеметрия кранов]
     kpiIds: [rail-handling-time, equipment-idle, damage-rate]
     layout: { x: 1400, y: 410, width: 370, height: 150 }
@@ -138,7 +138,7 @@ processes:
     description: Прохождение контроля, анализ показаний и маршрутизация груза при превышении порогов.
     transportModes: [sea, road, rail]
     systemIds: [port-system, tos, iot]
-    dataAttributes: [Показания системы Янтарь, Уровень опасности, Время контроля, Результат проверки]
+    dataAttributes: [Показания радиационного контроля, Уровень опасности, Время контроля, Результат проверки]
     kpiIds: [inspection-time, manual-control-share]
     layout: { x: 70, y: 960, width: 370, height: 150 }
   - id: inspection-weighing
@@ -198,9 +198,9 @@ processes:
   - id: rail-dispatch
     stageId: departure
     name: Отправка железнодорожным транспортом
-    description: Формирование подачи, назначение очерёдности погрузки и передача сведений в АС Этран.
+    description: Формирование подачи, назначение очерёдности погрузки и передача сведений во внешнюю систему железнодорожных перевозок.
     transportModes: [rail]
-    systemIds: [tos, etran, port-system]
+    systemIds: [tos, rail-system, port-system]
     dataAttributes: [План отправки, Состав и вагоны, Очерёдность погрузки, Дата отгрузки]
     kpiIds: [rail-dwell, rail-handling-time, schedule-adherence]
     layout: { x: 650, y: 1490, width: 520, height: 120 }
@@ -263,10 +263,10 @@ edges:
   - { id: e20, source: yard-allocation, target: rail-dispatch, transportModes: [rail] }
   - { id: e21, source: yard-allocation, target: sea-dispatch, transportModes: [sea] }
 systems:
-  - { id: tos, name: ИС КТ / TOS, kind: core, description: Управление контейнерами, складом, техникой и операционными заданиями. }
-  - { id: port-system, name: ИС Порта, kind: core, description: Судозаходы, причалы, статусы грузов и портовые операции. }
-  - { id: erp, name: 1С ERP, kind: core, description: Договоры, ресурсы, финансовые и складские данные предприятия. }
-  - { id: etran, name: АС Этран, kind: external, description: Железнодорожные перевозки, вагоны и отгрузочные сведения. }
+  - { id: tos, name: Терминальная система (TOS), kind: core, description: Управление контейнерами, складом, техникой и операционными заданиями. }
+  - { id: port-system, name: Портовая система, kind: core, description: Судозаходы, причалы, статусы грузов и портовые операции. }
+  - { id: erp, name: Корпоративная ERP-система, kind: core, description: Договоры, ресурсы, финансовые и складские данные предприятия. }
+  - { id: rail-system, name: Система железнодорожных перевозок, kind: external, description: Железнодорожные перевозки, вагоны и отгрузочные сведения. }
   - { id: ais, name: AIS и внешние прогнозы, kind: external, description: Местоположение судов, погода и внешние расписания. }
   - { id: gate-cv, name: Контрольно-пропускной комплекс, kind: sensor, description: Видеокамеры, распознавание номеров, весы и оборудование КПП. }
   - { id: iot, name: IoT и телеметрия, kind: sensor, description: Состояние кранов, транспорта, рефрижераторов и датчиков контроля. }
