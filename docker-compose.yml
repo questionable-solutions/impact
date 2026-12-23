@@ -1,0 +1,10 @@
+services:
+  impact:
+    build:
+      context: .
+      args:
+        VITE_SEGMENT: ${VITE_SEGMENT:-}
+    image: impact:local
+    ports:
+      - "${IMPACT_PORT:-8080}:80"
+    restart: unless-stopped

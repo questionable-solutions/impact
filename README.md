@@ -40,6 +40,37 @@ VITE_SEGMENT=port npm run build
 
 В такой сборке приложение открывается сразу на портовой модели и включает все её версии.
 
+## Запуск в контейнере
+
+Образ собирается в два этапа: Node.js 24 собирает статику, nginx раздаёт готовые файлы.
+
+```bash
+docker build -t impact .
+docker run --rm -p 8080:80 impact
+```
+
+Приложение будет доступно по адресу http://localhost:8080.
+
+Через Docker Compose:
+
+```bash
+docker compose up --build -d
+```
+
+Порт публикации задаётся переменной `IMPACT_PORT` (по умолчанию 8080):
+
+```bash
+IMPACT_PORT=80 docker compose up --build -d
+```
+
+Для автономной сборки отдельного сегмента передайте аргумент сборки `VITE_SEGMENT`:
+
+```bash
+docker build --build-arg VITE_SEGMENT=port -t impact-port .
+```
+
+В образе настроены SPA-маршрутизация, кэширование статики и healthcheck.
+
 ## Модель данных
 
 ```text
